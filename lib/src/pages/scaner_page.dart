@@ -44,6 +44,7 @@ class _ScanerPageState extends State<ScanerPage> {
     }
 
     final uri = Uri.parse(url);
+    print('Intentando abrir URL: $uri');
 
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

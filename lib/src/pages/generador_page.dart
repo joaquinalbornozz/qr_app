@@ -120,7 +120,7 @@ class _GeneradorPageState extends State<GeneradorPage> {
                 // Opciones de estilo
                 gapless: true,
                 embeddedImage: const AssetImage(
-                  'assets/logo.png',
+                  'assets/logo.jpg',
                 ), // Asume que tienes un logo en assets/
                 embeddedImageStyle: const QrEmbeddedImageStyle(
                   size: Size(50, 50),

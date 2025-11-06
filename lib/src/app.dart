@@ -14,6 +14,7 @@ class QRApp extends StatelessWidget {
         fontFamily: 'Inter',
       ),
       home: const HomePage(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
