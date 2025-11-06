@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../utils/responsive.dart';
+
 class ScanerPage extends StatefulWidget {
   const ScanerPage({super.key});
 
@@ -16,20 +18,23 @@ class _ScanerPageState extends State<ScanerPage> {
 
   // Función auxiliar para verificar si el texto es una URL
   bool _isUrl(String text) {
-    // Usamos una expresión regular simple para detectar patrones de URL
+    // Expresión regular más flexible para detectar URLs con o sin protocolo.
     final urlRegex = RegExp(
-      r'^(?:http|https):\/\/'
-      r'(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/[\w-]*)*',
+      r'^(?:(?:https?|ftp):\/\/)?' // protocolo opcional
+      r'(?:www\.)?' // "www." opcional
+      r'[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}' // dominio principal
+      r'(?:\/[^\s]*)?$', // ruta opcional
       caseSensitive: false,
     );
-    return urlRegex.hasMatch(text);
+
+    return urlRegex.hasMatch(text.trim());
   }
 
   // Función para copiar el resultado al portapapeles
   void _copyToClipboard() {
     if (scanResult != null) {
       Clipboard.setData(ClipboardData(text: scanResult!));
-      _showSnackbar("Resultado copiado al portapapeles.", Colors.blue);
+      _showSnackbar("Resultado copiado al portapapeles.", Colors.greenAccent);
     }
   }
 
@@ -65,19 +70,24 @@ class _ScanerPageState extends State<ScanerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive.of(context);
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.all(responsive.wp(4)),
       child: Column(
         children: [
           // 1. Visor de la cámara con MobileScanner
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.indigo, width: 3),
-                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Colors.indigo,
+                  width: responsive.dp(0.25),
+                ),
+                borderRadius: BorderRadius.circular(responsive.dp(1.2)),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(responsive.dp(1)),
                 child: MobileScanner(
                   // Desactivar el escaneo si ya encontramos un resultado
                   key: ValueKey(isScanning),
@@ -103,7 +113,10 @@ class _ScanerPageState extends State<ScanerPage> {
                     return Center(
                       child: Text(
                         "Error de Cámara",
-                        style: TextStyle(color: Colors.red),
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: responsive.dp(1.6),
+                        ),
                       ),
                     );
                   },
@@ -111,40 +124,47 @@ class _ScanerPageState extends State<ScanerPage> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: responsive.hp(2.2)),
 
           // 2. Contenedor de Resultado
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(responsive.wp(3)),
             width: double.infinity,
             decoration: BoxDecoration(
               color: scanResult == null
                   ? Colors.grey.shade100
                   : Colors.indigo.shade50,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.indigo.shade200),
+              borderRadius: BorderRadius.circular(responsive.dp(1)),
+              border: Border.all(
+                color: Colors.indigo.shade200,
+                width: responsive.dp(0.12),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Resultado del Escaneo:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: responsive.dp(1.8),
+                  ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: responsive.hp(1)),
                 Text(
                   scanResult ?? 'Escaneando...',
                   style: TextStyle(
                     color: scanResult == null
                         ? Colors.grey.shade600
                         : Colors.black87,
+                    fontSize: responsive.dp(1.6),
                   ),
                   softWrap: true,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: responsive.hp(1.2)),
 
           if (scanResult != null)
             Row(
@@ -152,45 +172,60 @@ class _ScanerPageState extends State<ScanerPage> {
                 // Botón Copiar
                 Expanded(
                   child: ElevatedButton.icon(
-                    icon: const Icon(Icons.copy),
-                    label: const Text('Copiar'),
+                    icon: Icon(Icons.copy, size: responsive.dp(1.8)),
+                    label: Text(
+                      'Copiar',
+                      style: TextStyle(fontSize: responsive.dp(1.6)),
+                    ),
                     onPressed: _copyToClipboard,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(responsive.dp(1)),
                       ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(
+                        vertical: responsive.hp(1.6),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: responsive.wp(2)),
 
                 // Botón Abrir Enlace (solo si es un link)
                 if (scanResult != null && _isUrl(scanResult!))
                   Expanded(
                     child: ElevatedButton.icon(
-                      icon: const Icon(Icons.open_in_new),
-                      label: const Text('Abrir Enlace'),
+                      icon: Icon(Icons.open_in_new, size: responsive.dp(1.8)),
+                      label: Text(
+                        'Abrir Enlace',
+                        style: TextStyle(fontSize: responsive.dp(1.6)),
+                      ),
                       onPressed: _launchUrl,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.purple,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(responsive.dp(1)),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                          vertical: responsive.hp(1.6),
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
 
+          SizedBox(height: responsive.hp(1.6)),
+
           // 3. Botón para reiniciar escaneo
           ElevatedButton.icon(
-            icon: const Icon(Icons.replay),
-            label: const Text('Escanear de Nuevo'),
+            icon: Icon(Icons.replay, size: responsive.dp(1.9)),
+            label: Text(
+              'Escanear de Nuevo',
+              style: TextStyle(fontSize: responsive.dp(1.7)),
+            ),
             onPressed: () {
               setState(() {
                 scanResult = null;
@@ -198,11 +233,11 @@ class _ScanerPageState extends State<ScanerPage> {
               });
             },
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 45),
+              minimumSize: Size(double.infinity, responsive.hp(6)),
               backgroundColor: Colors.orange,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(responsive.dp(1)),
               ),
             ),
           ),

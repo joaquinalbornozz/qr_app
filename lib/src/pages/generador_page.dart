@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../utils/responsive.dart';
+
 class GeneradorPage extends StatefulWidget {
   const GeneradorPage({super.key});
 
@@ -66,100 +68,108 @@ class _GeneradorPageState extends State<GeneradorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = Responsive.of(context);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: EdgeInsets.all(responsive.wp(4)), // adaptable
       child: Column(
         children: [
-          // 1. Campo de entrada de texto
+          // 1. Campo de texto
           TextField(
             controller: _controller,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               labelText: 'Introduce Texto o URL',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(responsive.dp(1.2)),
+                ),
               ),
-              prefixIcon: Icon(Icons.link),
+              prefixIcon: Icon(Icons.link, size: responsive.dp(2.2)),
             ),
             maxLines: 3,
-            onChanged: (value) {
-              // Generación instantánea (opcional) o se puede usar un botón.
-              // setState(() { qrData = value; });
-            },
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: responsive.hp(2)),
 
           // 2. Botón de Generar
           ElevatedButton.icon(
-            icon: const Icon(Icons.refresh),
-            label: const Text('Generar QR', style: TextStyle(fontSize: 16)),
+            icon: Icon(Icons.refresh, size: responsive.dp(2.2)),
+            label: Text(
+              'Generar QR',
+              style: TextStyle(fontSize: responsive.dp(1.7)),
+            ),
             onPressed: () {
               setState(() {
                 qrData = _controller.text.trim();
               });
             },
             style: ElevatedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 50),
+              minimumSize: Size(double.infinity, responsive.hp(6)),
               backgroundColor: Colors.indigo,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(responsive.dp(1)),
               ),
             ),
           ),
-          const SizedBox(height: 30),
+          SizedBox(height: responsive.hp(3)),
 
-          // 3. Visualización del QR y botón de Descarga
+          // 3. Visualización del QR
           if (qrData.isNotEmpty) ...[
-            // Contenedor RepaintBoundary para capturar el widget como imagen
             RepaintBoundary(
               key: qrKey,
               child: QrImageView(
                 data: qrData,
                 version: QrVersions.auto,
-                size: 250.0,
-                // Opciones de estilo
+                size: responsive.wp(responsive.isTablet ? 40 : 60),
                 gapless: true,
-                embeddedImage: const AssetImage(
-                  'assets/logo.jpg',
-                ), // Asume que tienes un logo en assets/
-                embeddedImageStyle: const QrEmbeddedImageStyle(
-                  size: Size(50, 50),
+                embeddedImage: const AssetImage('assets/logo.jpg'),
+                embeddedImageStyle: QrEmbeddedImageStyle(
+                  size: Size(
+                    responsive.wp(responsive.isTablet ? 8 : 10),
+                    responsive.wp(responsive.isTablet ? 8 : 10),
+                  ),
                 ),
                 backgroundColor: Colors.white,
               ),
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: responsive.hp(3)),
 
             ElevatedButton.icon(
-              icon: const Icon(Icons.download),
-              label: const Text('Descargar QR', style: TextStyle(fontSize: 16)),
+              icon: Icon(Icons.download, size: responsive.dp(2.2)),
+              label: Text(
+                'Descargar QR',
+                style: TextStyle(fontSize: responsive.dp(1.7)),
+              ),
               onPressed: _saveQR,
               style: ElevatedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 50),
+                minimumSize: Size(double.infinity, responsive.hp(6)),
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(responsive.dp(1)),
                 ),
               ),
             ),
           ] else
-            // Mensaje de espera
+            // Contenedor placeholder
             Container(
-              height: 250,
-              width: 250,
+              height: responsive.wp(responsive.isTablet ? 40 : 60),
+              width: responsive.wp(responsive.isTablet ? 40 : 60),
               decoration: BoxDecoration(
                 border: Border.all(
                   color: Colors.grey.shade300,
                   style: BorderStyle.solid,
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(responsive.dp(1.2)),
               ),
               child: Center(
                 child: Text(
                   'Ingresa texto o URL\ny haz clic en Generar',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade500),
+                  style: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: responsive.dp(1.6),
+                  ),
                 ),
               ),
             ),
